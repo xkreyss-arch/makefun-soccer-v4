@@ -56,10 +56,10 @@ INTERCEPTED / COUNTERS, label RISK / REWARD.
 
 | # | File | State | Skor | Jam | md5 |
 |---|---|---|---|---|---|
-| 1 | 01-cover.jpg | COVER = gol dari through pass | BLU 2–1 RED | 34:24 | (lihat bawah) |
-| 2 | 02-buildup.jpg | build-up, lane preview ke ruang kosong | BLU 1–1 RED | 34:12 | |
-| 3 | 03-counter.jpg | INTERSEPSI → COUNTER! + GASSED | BLU 2–1 RED | 67:24 | |
-| 4 | 04-fulltime.jpg | FULL TIME + statistik loop | BLU 2–1 RED | 90:00 | |
+| 1 | 01-cover.jpg | COVER = gol dari through pass | BLU 2–1 RED | 34:24 | c5d692da06f4fb213bf4aa6fd5566c28 |
+| 2 | 02-buildup.jpg | build-up, lane preview ke ruang kosong | BLU 1–1 RED | 34:12 | 110d4b6773c51b3aea27a329a605c324 |
+| 3 | 03-counter.jpg | INTERSEPSI → COUNTER! + GASSED | BLU 2–1 RED | 67:24 | ada3ae59a9770aabf7751b45316058f4 |
+| 4 | 04-fulltime.jpg | FULL TIME + statistik loop | BLU 2–1 RED | 90:00 | 77005c683dc53f9ffe75be18275f1a1f |
 
 Semua 1280×800, JPEG ~160–174 KB (< 256 KiB). Cover: bola DI DALAM jala
 kanan (x=1150), lane emas masih terlihat dari #10 ke #9, #9 + #10
