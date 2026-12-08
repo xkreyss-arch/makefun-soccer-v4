@@ -3,7 +3,7 @@
 // counter, GASSED, plus goals, clock and shot-state geometry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PITCH, GOAL_Y0, GOAL_Y1, simClock } from '../game/src/config.js';
+import { PITCH, GOAL_Y0, GOAL_Y1, BALL_R, simClock, distToSegment } from '../game/src/config.js';
 import {
   createMatch, byNumber, pickReceiver, leadPoint, isSplit, countDefendersBeaten,
   laneInterceptor, throughPass, shoot, checkGoal, awardGoal, drainStamina,
@@ -176,17 +176,60 @@ test('kickoff is 5v5 plus keepers, one scale, both goals covered', () => {
 
 // --- Shot states: geometry the judge will see ------------------------------
 
-test('shot 1 (cover): goal moment, ball in the net, x<=1180, lane visible', () => {
+test('shot 1 (cover): goal moment, ball IN the net, x>goal line, lane visible', () => {
   const s = getShot(1);
   assert.equal(s.score.blu, 2); assert.equal(s.score.red, 1);
   assert.equal(simClock(s.elapsed), SHOT_META[1].clock);
   assert.equal(s.banner, 'GOAL!');
-  assert.ok(s.ball.x <= 1180 && s.ball.x > PITCH.x1 - 80, 'ball in the right net');
+  // Ball fully past the goal line, inside the net depth (x1..x1+26):
+  // disc 1218–1242, clear of the post stroke and the net back edge.
+  assert.ok(s.ball.x > PITCH.x1 && s.ball.x + BALL_R <= PITCH.x1 + 26, 'ball inside the net depth');
   assert.ok(s.ball.y > GOAL_Y0 && s.ball.y < GOAL_Y1, 'ball inside the mouth height');
   assert.ok(s.ball.lane, 'lane still visible');
   const keeper = byNumber(s, 'red', 1);
   assert.equal(keeper.pose, 'dive');
   assert.equal(keeper.facing, -1, 'keeper dives the wrong way (head left, ball right)');
+});
+
+// FIXER v4: locks the cover restage — ball in the net, clear of the mesh
+// lines and of the diving keeper (the convergent panel weakness).
+test('shot 1 (cover): ball clear of net mesh and keeper sprite', () => {
+  const s = getShot(1);
+  // Net mesh horizontals at y = 357/393/429/465; ball disc 399–423 sits
+  // between 393 and 429 with 6px clearance each side.
+  const mesh = [357, 393, 429, 465];
+  for (const my of mesh) {
+    assert.ok(Math.abs(s.ball.y - BALL_R - my) >= 5 && Math.abs(s.ball.y + BALL_R - my) >= 5, `ball disc too close to mesh line y=${my}`);
+  }
+  const keeper = byNumber(s, 'red', 1);
+  // Dive head is at (keeper.x - 28, keeper.y - 36) for facing -1.
+  const hx = keeper.x - 28, hy = keeper.y - 36;
+  assert.ok(Math.hypot(s.ball.x - hx, s.ball.y - hy) > 100, 'ball far from keeper head');
+  assert.ok(Math.hypot(s.ball.x - keeper.x, s.ball.y - keeper.y) > 100, 'ball far from keeper feet');
+  // No other player sprite touches the ball either.
+  for (const p of s.players) {
+    if (p.team === 'red' && p.num === 1) continue;
+    assert.ok(Math.hypot(s.ball.x - p.x, s.ball.y - (p.y - 48)) > 60, `ball too close to ${p.team} #${p.num}`);
+  }
+});
+
+// FIXER v4: locks the cover restage — the gold lane runs over empty grass,
+// never over a player sprite (except its origin at the passer's feet).
+test('shot 1 (cover): gold lane clear of every player sprite', () => {
+  const s = getShot(1);
+  const lane = s.ball.lane;
+  assert.ok(lane, 'lane exists');
+  for (const p of s.players) {
+    if (p.team === 'blu' && p.num === 10) continue; // passer: lane starts at his feet
+    if (p.team === 'red' && p.num === 1) {
+      // Diving keeper: real head + torso corner, not the upright body.
+      assert.ok(distToSegment(p.x - 28, p.y - 36, lane.from.x, lane.from.y, lane.to.x, lane.to.y) >= 25, 'lane clear of keeper head');
+      assert.ok(distToSegment(p.x, p.y - 42, lane.from.x, lane.from.y, lane.to.x, lane.to.y) >= 25, 'lane clear of keeper torso');
+      continue;
+    }
+    // Upright players: head centre (radius 11) + lane glow (10) need >= 30.
+    assert.ok(distToSegment(p.x, p.y - 88, lane.from.x, lane.from.y, lane.to.x, lane.to.y) >= 30, `lane too close to ${p.team} #${p.num} head`);
+  }
 });
 
 test('shot 2 (buildup): lane preview ends in empty space behind the RED line', () => {
@@ -231,7 +274,8 @@ test('shot 4 (fulltime): 90:00, 2-1, celebrations, stats prove the loop', () => 
 test('all four shots: ball inside pitch + frame, both keepers yellow-kit by role', () => {
   for (let n = 1; n <= 4; n++) {
     const s = getShot(n);
-    assert.ok(s.ball.x >= PITCH.x0 && s.ball.x <= 1180, `shot ${n} ball x`);
+    // Ball inside the pitch, or inside the net depth at the goal line.
+    assert.ok(s.ball.x >= PITCH.x0 && s.ball.x <= PITCH.x1 + 26, `shot ${n} ball x`);
     assert.ok(s.ball.y >= PITCH.y0 && s.ball.y <= PITCH.y1, `shot ${n} ball y`);
     for (const p of s.players) {
       assert.ok(p.x > 0 && p.x < 1280 && p.y > 0 && p.y < 800, `shot ${n} player ${p.team}#${p.num} in frame`);

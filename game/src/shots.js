@@ -37,9 +37,23 @@ function base(elapsed, score, stats) {
 }
 
 // Shot 1 — COVER: the through ball has split RED and #9 has scored.
-// Ball IN the right net (x=1150, y=432); lane still visible from #10 to
-// the finish; keeper yellow diving the WRONG way (head left, ball right);
-// two RED defenders left behind the lane; SPLIT! tag on the beaten line.
+// FIXER v4 (8 Des ~19:15 WIB, SATU variabel: restage cover saja) —
+// panel konvergen: bola lama (1150,432) BUKAN di dalam jala (garis gawang
+// x=1216; bola masih 66px di depannya) dan menimpa kaki kiper yang
+// menyelam (jangkauan kiper s.d. x~1149); lane lama melintasi RED #2
+// (900,430), kepala RED #5 (830,540) dan kepala RED #8 (700,580).
+// Restage: bola KE DALAM jala (1230,411 — tengah kedalaman jala 1216–
+// 1242, y di antara garis mesh 393/429, clearance 6px tiap sisi, cakram
+// bola 1218–1242 tidak menyentuh mesh maupun kiper); kiper geser ke
+// (1050,500) — menyelam rendah ke arah SALAH, kepala 31px dari lane
+// (10px bersih dari glow), tubuh di luar ujung lane; #9 pencetak gol ke
+// (1080,350) — selebrasi di ruang kosong, 76px dari ujung arrowhead;
+// RED #2 ke (900,300), #5 ke (830,590), #8 ke (700,620) — semuanya
+// ≥15px bersih dari lane (kepala–lane ≥36px dikurangi radius+glow);
+// splitTag pindah ke RED #3 (830,320), tag di y~202 jauh dari lane.
+// LANE TIDAK BERUBAH: (620,500)→(1040,430), pangkal di kaki #10
+// (konvensi sama seperti shot 2 yang lolos). Skor/jam/banner/confetti/
+// crowd/gawang/scoreboard TIDAK berubah. Shot 2–4 TIDAK disentuh.
 export function shot1() {
   const s = base(45.87, { blu: 2, red: 1 }, { possession: 54, shotsBlu: 6, shotsRed: 3, throughBalls: 2, interceptions: 0, counters: 0, splits: 2 });
   s.phase = 'goal';
@@ -54,16 +68,16 @@ export function shot1() {
   setPlayer(s, 'blu', 5, { x: 330, y: 545, pose: 'run', facing: 1, phase: 0.6 });
   setPlayer(s, 'blu', 8, { x: 520, y: 330, pose: 'run', facing: 1, phase: 0.4 });
   setPlayer(s, 'blu', 10, { x: 620, y: 500, pose: 'celebrate', facing: 1 });
-  setPlayer(s, 'blu', 9, { x: 1040, y: 430, pose: 'celebrate', facing: 1 });
+  setPlayer(s, 'blu', 9, { x: 1080, y: 350, pose: 'celebrate', facing: 1 });
   // RED: two defenders beaten behind the lane, keeper diving wrong.
-  setPlayer(s, 'red', 1, { x: 1095, y: 452, pose: 'dive', facing: -1 });
-  setPlayer(s, 'red', 3, { x: 830, y: 320, pose: 'run', facing: -1, phase: 0.3 });
-  setPlayer(s, 'red', 5, { x: 830, y: 540, pose: 'run', facing: -1, phase: 0.7 });
-  setPlayer(s, 'red', 2, { x: 900, y: 430, pose: 'run', facing: -1, phase: 0.1, splitTag: true });
-  setPlayer(s, 'red', 8, { x: 700, y: 580, pose: 'run', facing: -1, phase: 0.5 });
+  setPlayer(s, 'red', 1, { x: 1050, y: 500, pose: 'dive', facing: -1 });
+  setPlayer(s, 'red', 3, { x: 830, y: 320, pose: 'run', facing: -1, phase: 0.3, splitTag: true });
+  setPlayer(s, 'red', 5, { x: 830, y: 590, pose: 'run', facing: -1, phase: 0.7 });
+  setPlayer(s, 'red', 2, { x: 900, y: 300, pose: 'run', facing: -1, phase: 0.1 });
+  setPlayer(s, 'red', 8, { x: 700, y: 620, pose: 'run', facing: -1, phase: 0.5 });
   setPlayer(s, 'red', 7, { x: 560, y: 250, pose: 'idle', facing: -1 });
-  // The lane that made the goal, still glowing.
-  s.ball = { x: 1150, y: 432, vx: 0, vy: 0, owner: null, moving: false,
+  // The lane that made the goal, still glowing. Ball IN the net.
+  s.ball = { x: 1230, y: 411, vx: 0, vy: 0, owner: null, moving: false,
     lane: { from: { x: 620, y: 500 }, to: { x: 1040, y: 430 } }, target: null };
   s.controlled = 9;
   return s;
